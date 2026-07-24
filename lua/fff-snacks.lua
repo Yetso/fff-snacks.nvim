@@ -19,35 +19,50 @@ local config = require "fff-snacks.config"
 local M = {}
 
 M.sources = {
-  find_files = require("fff-snacks.find_files").source,
-  live_grep = require("fff-snacks.live_grep").source,
+  FFFfiles = require("fff-snacks.find_files").opts,
+  FFFgrep = require("fff-snacks.live_grep").opts,
 }
 
----Setup fff-snacks with default options
+local registered = false
+
+--- Register the sources in snacks' picker config, so they also work with
+--- `Snacks.picker.pick("FFFfiles")` and show up in `Snacks.picker.pickers()`.
+local function register()
+  if registered then
+    return
+  end
+  registered = true
+  local picker_config = require("snacks").config.picker
+  -- `picker.sources` only exists if the user configured some sources themselves
+  picker_config.sources = picker_config.sources or {}
+  for name, source_opts in pairs(config.get_config()) do
+    picker_config.sources[name] = source_opts
+  end
+end
+
 ---@param opts? fff_snacks.Config
 function M.setup(opts)
   config.setup(opts)
+  registered = false
+  register()
+end
+
+---@param source string
+---@param opts? snacks.picker.Config
+local function pick(source, opts)
+  -- works even if `setup()` was never called
+  register()
+  return require("snacks").picker.pick(vim.tbl_extend("force", {}, opts or {}, { source = source }))
 end
 
 ---@param opts? snacks.picker.Config
 function M.find_files(opts)
-  Snacks.picker.pick(config.make_opts("find_files", opts))
+  return pick("FFFfiles", opts)
 end
 
 ---@param opts? fff_snacks.GrepConfig
 function M.live_grep(opts)
-  Snacks.picker.pick(config.make_opts("live_grep", opts))
-end
-
----@param opts? fff_snacks.GrepConfig
-function M.grep_word(opts)
-  local picker_opts = config.make_opts("grep_word", opts)
-  picker_opts = vim.tbl_deep_extend("force", picker_opts or {}, {
-    search = function(picker)
-      return picker:word()
-    end,
-  })
-  Snacks.picker.pick(picker_opts)
+  return pick("FFFgrep", opts)
 end
 
 return M

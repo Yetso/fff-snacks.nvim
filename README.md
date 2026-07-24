@@ -15,15 +15,13 @@ return {
   },
 
   {
-    "madmaxieee/fff-snacks.nvim",
-    lazy = false, -- lazy loaded by design
-    ---@module "fff_snacks"
+    "Yetso/fff-snacks.nvim",
+    ---@module "fff-snacks"
     ---@type fff_snacks.Config
     opts = {
-      -- Optional: configure default options for each picker
-      -- find_files = { ... },
-      -- live_grep = { grep_mode = { "fuzzy", "regex", "plain" } },
-      -- grep_word = { ... }, -- defaults to live_grep if not set
+      -- Optional: default options for each picker
+      -- FFFfiles = { ... },
+      -- FFFgrep = { grep_mode = { "fuzzy", "regex", "plain" } },
     },
     keys = {
       {
@@ -41,14 +39,6 @@ return {
         desc = "FFF live grep",
       },
       {
-        mode = "v",
-        "fw",
-        function()
-          require("fff-snacks").grep_word()
-        end,
-        desc = "FFF grep word",
-      },
-      {
         "fz",
         function()
           require("fff-snacks").live_grep({
@@ -62,21 +52,33 @@ return {
 }
 ```
 
+Calling `setup()` is optional. It only changes the default options.
+
+## Pickers
+
+The plugin registers two snacks picker sources:
+
+| Source     | Lua                                | Description                         |
+| ---------- | ---------------------------------- | ----------------------------------- |
+| `FFFfiles` | `require("fff-snacks").find_files()` | Find files, ranked by fff frecency |
+| `FFFgrep`  | `require("fff-snacks").live_grep()`  | Live grep using fff content search |
+
+Both functions accept any `snacks.picker.Config` option, which overrides the defaults from `setup()`.
+After the sources are registered, you can also open them with `Snacks.picker.pick("FFFfiles")`.
+
+### Grep options
+
+| Option                 | Default                            | Description                                                         |
+| ---------------------- | ---------------------------------- | ------------------------------------------------------------------- |
+| `grep_mode`            | fff's `grep.modes`, or `{ "plain", "regex", "fuzzy" }` | Grep modes. The first one is active.  |
+| `classify_definitions` | `false`                            | Show definitions first, separated from the other matches            |
+
+Press `<S-Tab>` in the grep input to cycle through grep modes. The current mode is shown next to the title.
+
 ### Type Hints
 
 The plugin provides LuaCATS annotations for type hints. Available types:
 
 - `fff_snacks.Config` - Configuration object
-- `fff_snacks.GrepConfig` - Configuration for grep functions (extends `snacks.picker.Config`)
+- `fff_snacks.GrepConfig` - Configuration for the grep picker (extends `snacks.picker.Config`)
 - `fff_snacks.GrepMode` - Union type: `"plain" | "regex" | "fuzzy"`
-
-## User Commands
-
-The plugin provides a `:FFFSnacks` command with the following subcommands:
-
-- `:FFFSnacks find_files` - Open file picker (default if no argument)
-- `:FFFSnacks live_grep` - Open grep picker with plain/regex/fuzzy modes
-- `:FFFSnacks fuzzy` - Open grep picker with fuzzy/regex/plain modes
-- `:FFFSnacks grep_word` - Grep for word under cursor
-
-Custom default options configured via `setup()` also apply to these commands.
