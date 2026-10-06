@@ -72,6 +72,7 @@ After the sources are registered, you can also open them with `Snacks.picker.pic
 | ---------------------- | ---------------------------------- | ------------------------------------------------------------------- |
 | `grep_mode`            | fff's `grep.modes`, or `{ "plain", "regex", "fuzzy" }` | Grep modes. The first one is active.  |
 | `classify_definitions` | `false`                            | Show definitions first, separated from the other matches            |
+| `page_size`            | `50`                               | Number of results requested from fff                                 |
 
 Press `<S-Tab>` in the grep input to cycle through grep modes. The current mode is shown next to the title.
 
