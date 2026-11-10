@@ -3,9 +3,10 @@ local M = {}
 --- pulled from get_current_file_cache in lua/fff/picker_ui.lua
 --- Helper function to determine current file cache for deprioritization
 --- @param base_path string Base path for relative path calculation
+--- @param current_buf? integer Buffer to use, defaults to the current buffer
 --- @return string|nil Current file cache path
-function M.get_current_file(base_path)
-  local current_buf = vim.api.nvim_get_current_buf()
+function M.get_current_file(base_path, current_buf)
+  current_buf = current_buf or vim.api.nvim_get_current_buf()
   if not current_buf or not vim.api.nvim_buf_is_valid(current_buf) then
     return nil
   end

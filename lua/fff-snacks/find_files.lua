@@ -71,7 +71,9 @@ M.opts = {
     local cwd = opts.cwd or vim.fn.getcwd()
 
     local fff_config = conf.get()
-    local current_file = utils.get_current_file(cwd)
+    -- the picker input is focused when the finder runs, so use the buffer
+    -- that was current when the picker was opened
+    local current_file = utils.get_current_file(cwd, ctx.filter.current_buf)
 
     local fff_result = require("fff").file_search(ctx.filter.search, {
       max_results = opts.limit or fff_config.max_results,
