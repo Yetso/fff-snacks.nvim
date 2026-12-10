@@ -53,7 +53,7 @@ M.opts = {
     local grep_result = require("fff").content_search(ctx.filter.search, {
       mode = get_grep_modes(opts)[1],
       cwd = cwd,
-      classify_definitions = opts.classify_definitions or false,
+      classify_definitions = opts.classify_definitions, -- nil: use fff's `grep.classify_definitions`
       page_size = opts.page_size or 50,
     })
 
