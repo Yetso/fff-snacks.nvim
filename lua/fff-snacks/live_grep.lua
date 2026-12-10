@@ -3,7 +3,6 @@
 local M = {}
 
 local conf = require "fff.conf"
-local file_picker = require "fff.file_picker"
 
 ---@param it snacks.picker.Item?
 local function is_decor(it)
@@ -159,14 +158,6 @@ M.opts = {
 
   ---@param picker fff_snacks.GrepPicker
   on_show = function(picker)
-    -- fff.picker_ui: initialize_picker
-    if not file_picker.is_initialized() then
-      if not file_picker.setup() then
-        vim.notify("Failed to initialize file picker", vim.log.levels.ERROR)
-        return
-      end
-    end
-
     local modes = get_grep_modes(picker.opts)
 
     picker.opts.grep_mode = modes

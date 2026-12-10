@@ -5,7 +5,6 @@ local M = {}
 local utils = require "fff-snacks.utils"
 
 local conf = require "fff.conf"
-local file_picker = require "fff.file_picker"
 
 local staged_status = {
   staged_new = true,
@@ -128,15 +127,6 @@ M.opts = {
       table.insert(ret, { " " })
     end
     return ret
-  end,
-
-  on_show = function(_)
-    -- fff.picker_ui: initialize_picker
-    if not file_picker.is_initialized() then
-      if not file_picker.setup() then
-        vim.notify("Failed to initialize file picker", vim.log.levels.ERROR)
-      end
-    end
   end,
 
   formatters = {
