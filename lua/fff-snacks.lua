@@ -19,10 +19,8 @@ local config = require "fff-snacks.config"
 
 local M = {}
 
-M.sources = {
-  FFFfiles = require("fff-snacks.find_files").opts,
-  FFFgrep = require("fff-snacks.live_grep").opts,
-}
+--- The sources' options. Same table as the config, so it includes the options from `setup()`.
+M.sources = config.get_config()
 
 local registered = false
 
