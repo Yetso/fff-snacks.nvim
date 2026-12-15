@@ -9,14 +9,22 @@ local function is_decor(it)
   return it and it.decor ~= nil
 end
 
---- override `List:format` so decor items won't get matched against query and change color
-local List = require "snacks.picker.core.list"
-local orig = List.format
-function List:format(item)
-  if item.decor then
-    return Snacks.picker.highlight.to_text(item.decor)
+local list_patched = false
+--- override `List:format` so decor items won't get matched against query and change color.
+--- Done on the first search rather than at require time, so requiring the plugin doesn't load the snacks picker.
+local function patch_list_format()
+  if list_patched then
+    return
   end
-  return orig(self, item)
+  list_patched = true
+  local List = require "snacks.picker.core.list"
+  local orig = List.format
+  function List:format(item)
+    if item.decor then
+      return Snacks.picker.highlight.to_text(item.decor)
+    end
+    return orig(self, item)
+  end
 end
 
 --- Resolve grep modes from picker opts override, fff config, or fallback defaults
@@ -44,6 +52,7 @@ M.opts = {
 
   ---@param opts fff_snacks.GrepConfig
   finder = function(opts, ctx)
+    patch_list_format() -- before any decor item can be formatted
     if ctx.filter.search == "" then
       return {}
     end
