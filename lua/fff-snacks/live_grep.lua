@@ -59,10 +59,17 @@ M.opts = {
 
     local cwd = opts.cwd or vim.fn.getcwd()
 
+    -- nil: use fff's `grep.classify_definitions`. Passed explicitly, as `content_search`
+    -- only reads it from the user's config, ignoring fff's default (`true`).
+    local classify_definitions = opts.classify_definitions
+    if classify_definitions == nil then
+      classify_definitions = vim.tbl_get(conf.get(), "grep", "classify_definitions")
+    end
+
     local grep_result = require("fff").content_search(ctx.filter.search, {
       mode = get_grep_modes(opts)[1],
       cwd = cwd,
-      classify_definitions = opts.classify_definitions, -- nil: use fff's `grep.classify_definitions`
+      classify_definitions = classify_definitions,
       page_size = opts.page_size or 50,
     })
 
